@@ -140,21 +140,35 @@ function scanEditorTypeScript(editorDir) {
   return null;
 }
 
+function unwrapValidTypeScript(mod) {
+  const ts = mod && typeof mod.transpileModule === 'function' ? mod : mod?.default;
+  if (ts && typeof ts.transpileModule === 'function' && ts.ScriptTarget) {
+    return ts;
+  }
+  return null;
+}
+
 export function loadTypeScript() {
   const localTs = join(rootDir, 'node_modules', 'typescript', 'lib', 'typescript.js');
   if (existsSync(localTs)) {
-    return require(localTs);
+    const ts = unwrapValidTypeScript(require(localTs));
+    if (ts) return ts;
   }
 
   const localAppData = process.env.LOCALAPPDATA;
   if (localAppData) {
     for (const appName of ['Microsoft VS Code', 'antigravity', 'cursor']) {
       const found = scanEditorTypeScript(join(localAppData, 'Programs', appName));
-      if (found) return require(found);
+      if (found) {
+        const ts = unwrapValidTypeScript(require(found));
+        if (ts) return ts;
+      }
     }
   }
 
-  return require('typescript');
+  const fallback = unwrapValidTypeScript(require('typescript'));
+  if (fallback) return fallback;
+  throw new Error('Compatible TypeScript 5 compiler API (transpileModule) not found; install esbuild or typescript@5.');
 }
 
 function resolveImport(specifier, fromFile) {

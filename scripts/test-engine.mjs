@@ -1,31 +1,50 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadTypeScript } from './build.mjs';
+import { findEsbuild, loadTypeScript } from './build.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = join(__dirname, '..');
 const testTmpDir = join(rootDir, 'dist', 'test-cjs');
 const require = createRequire(import.meta.url);
-const ts = loadTypeScript();
 
 mkdirSync(testTmpDir, { recursive: true });
 writeFileSync(join(testTmpDir, 'package.json'), '{"type":"commonjs"}', 'utf8');
 
-// Transpile audio TypeScript modules to CJS in dist/test-cjs so Node runs them without external esbuild
-for (const file of ['temperament.ts', 'mpmPitchDetector.ts', 'swipeNsdfDetector.ts', 'ringBuffer.ts']) {
-  const src = readFileSync(join(rootDir, 'src', 'audio', file), 'utf8');
-  const out = ts.transpileModule(src, {
-    fileName: file,
-    compilerOptions: {
-      target: ts.ScriptTarget.ES2022,
-      module: ts.ModuleKind.CommonJS,
-      esModuleInterop: true
-    }
-  });
-  writeFileSync(join(testTmpDir, file.replace(/\.ts$/, '.js')), out.outputText, 'utf8');
+const AUDIO_MODULES = ['temperament.ts', 'mpmPitchDetector.ts', 'swipeNsdfDetector.ts', 'ringBuffer.ts'];
+const esbuildBin = findEsbuild();
+
+if (esbuildBin) {
+  for (const file of AUDIO_MODULES) {
+    execFileSync(
+      esbuildBin,
+      [
+        join(rootDir, 'src', 'audio', file),
+        '--bundle',
+        '--format=cjs',
+        '--target=es2022',
+        `--outfile=${join(testTmpDir, file.replace(/\.ts$/, '.js'))}`
+      ],
+      { cwd: rootDir, stdio: 'inherit' }
+    );
+  }
+} else {
+  const ts = loadTypeScript();
+  for (const file of AUDIO_MODULES) {
+    const src = readFileSync(join(rootDir, 'src', 'audio', file), 'utf8');
+    const out = ts.transpileModule(src, {
+      fileName: file,
+      compilerOptions: {
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.CommonJS,
+        esModuleInterop: true
+      }
+    });
+    writeFileSync(join(testTmpDir, file.replace(/\.ts$/, '.js')), out.outputText, 'utf8');
+  }
 }
 
 const { MpmPitchDetector } = require(join(testTmpDir, 'mpmPitchDetector.js'));
