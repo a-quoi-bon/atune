@@ -1,0 +1,13 @@
+{
+  "name": "atune-intonia-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Intonia-style real-time pitch & intonation practice studio built with minimal React 19 shell + high-performance HTML5 Canvas & Web Audio MPM engine",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:pages": "node scripts/build.mjs --minify --no-sourcemap",
+    "dev": "node scripts/serve.mjs",
+    "test": "node scripts/test-engine.mjs"
+  }
+}

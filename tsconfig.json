@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "baseUrl": ".",
+    "paths": {
+      "react": ["./vendor/types/react/index.d.ts"],
+      "react/jsx-runtime": ["./vendor/types/react/jsx-runtime.d.ts"],
+      "react/jsx-dev-runtime": ["./vendor/types/react/jsx-runtime.d.ts"],
+      "react-dom/client": ["./vendor/types/react-dom/client.d.ts"]
+    }
+  },
+  "include": ["src"]
+}

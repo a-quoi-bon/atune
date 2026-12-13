@@ -1,0 +1,11 @@
+{
+  "name": "ATune Studio - 实时音准与多律制练习工作站",
+  "short_name": "ATune",
+  "description": "Intonia 风格高性能实时音高曲线、纯律/五度相生律/十二平均律对比与持续伴奏音（Drone）练习应用",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080c14",
+  "theme_color": "#080c14"
+}
